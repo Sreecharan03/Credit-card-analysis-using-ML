@@ -1,0 +1,25 @@
+# Large data files — do NOT push to GitHub
+data/*.csv
+data/*.zip
+
+# Jupyter checkpoints
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Environment
+.env
+*.env
+venv/
+.venv/
+
+# Kaggle credentials
+.kaggle/
+
+# OS files
+.DS_Store
+Thumbs.db
