@@ -109,32 +109,32 @@ Mobile money fraud causes billions in annual losses globally. The key challenges
 ```mermaid
 graph TB
     subgraph INPUT["Input Layer"]
-        A[("Raw CSV\n470 MB\n6.36M rows")]
+        A[(Raw CSV - 470MB - 6.36M rows)]
         B[Kaggle API]
     end
 
-    subgraph PHASE1["Phase 1: Data Ingestion"]
-        C[data_download.ipynb\nDownload & Verify Dataset]
+    subgraph PHASE1["Phase 1 - Data Ingestion"]
+        C[data_download.ipynb - Download and Verify Dataset]
     end
 
-    subgraph PHASE2["Phase 2: Exploratory Analysis"]
-        D[eda.ipynb\nPattern Discovery & Visualization]
+    subgraph PHASE2["Phase 2 - Exploratory Analysis"]
+        D[eda.ipynb - Pattern Discovery and Visualization]
         D1[Amount Distribution]
         D2[Fraud by Hour]
         D3[Balance Anomaly]
         D4[Correlation Heatmap]
     end
 
-    subgraph PHASE3["Phase 3: Feature Engineering"]
-        E[feature_engineering.ipynb\nCreate 8 Behavioral Features]
-        E1[Time-Aware Train/Test Split\n75% Train | 25% Test]
+    subgraph PHASE3["Phase 3 - Feature Engineering"]
+        E[feature_engineering.ipynb - Create 8 Behavioral Features]
+        E1[Time-Aware Train/Test Split - 75pct Train - 25pct Test]
     end
 
-    subgraph PHASE4["Phase 4: Model Training"]
-        F1[Stage 1: Isolation Forest\nUnsupervised Anomaly Scoring]
-        F2[Anomaly Score\nFeature 9]
-        F3[Stage 2: Random Forest\nSupervised Classification]
-        F4[Threshold Tuning\nPrecision-Recall Optimization]
+    subgraph PHASE4["Phase 4 - Model Training"]
+        F1[Stage 1 - Isolation Forest - Unsupervised Anomaly Scoring]
+        F2[Anomaly Score - Feature 9]
+        F3[Stage 2 - Random Forest - Supervised Classification]
+        F4[Threshold Tuning - Precision-Recall Optimization]
     end
 
     subgraph OUTPUT["Output Artifacts"]
@@ -144,20 +144,29 @@ graph TB
         G4[(feature_cols.pkl)]
     end
 
-    subgraph API["Inference Layer"]
-        H[Flask REST API\nReal-time Prediction]
-        I[Fraud Probability Score\n+ Binary Decision]
+    subgraph APILAYER["Inference Layer"]
+        H[Flask REST API - Real-time Prediction]
+        I[Fraud Probability Score - Binary Decision]
     end
 
     B --> A --> C --> D
-    D --> D1 & D2 & D3 & D4
+    D --> D1
+    D --> D2
+    D --> D3
+    D --> D4
     D --> E --> E1
     E1 --> F1
     F1 --> F2 --> F3
     E1 --> F3
     F3 --> F4
-    F4 --> G1 & G2 & G3 & G4
-    G1 & G2 & G3 & G4 --> H
+    F4 --> G1
+    F4 --> G2
+    F4 --> G3
+    F4 --> G4
+    G1 --> H
+    G2 --> H
+    G3 --> H
+    G4 --> H
     H --> I
 ```
 
@@ -167,11 +176,11 @@ graph TB
 
 ```mermaid
 flowchart LR
-    subgraph RAW["Raw Data (11 features)"]
-        R1[step\ntype\namount\nbalances...]
+    subgraph RAW["Raw Data - 11 features"]
+        R1[step, type, amount, balances]
     end
 
-    subgraph FE["Feature Engineering (8 features)"]
+    subgraph FE["Feature Engineering - 8 features"]
         F1[type_encoded]
         F2[is_high_risk_type]
         F3[hour_of_day]
@@ -183,27 +192,27 @@ flowchart LR
     end
 
     subgraph SPLIT["Time-Aware Split"]
-        S1["Train Set\nStep 1→557\n6.17M rows\n(97%)"]
-        S2["Test Set\nStep 558→743\n193K rows\n(3%)"]
+        S1[Train Set - Step 1 to 557 - 6.17M rows - 97pct]
+        S2[Test Set - Step 558 to 743 - 193K rows - 3pct]
     end
 
-    subgraph STAGE1["Stage 1: Isolation Forest"]
-        IF[Isolation Forest\ncontamination=0.001\n100 trees]
-        AS[Anomaly Score\n(feature 9)]
+    subgraph STAGE1["Stage 1 - Isolation Forest"]
+        IF[Isolation Forest - contamination=0.001 - 100 trees]
+        AS[Anomaly Score - feature 9]
     end
 
-    subgraph STAGE2["Stage 2: Random Forest"]
-        RF[Random Forest\n200 trees\nmax_depth=12\nclass_weight=balanced]
-        PROBA[Fraud Probability\n0.0 → 1.0]
+    subgraph STAGE2["Stage 2 - Random Forest"]
+        RF[Random Forest - 200 trees - max_depth=12 - class_weight=balanced]
+        PROBA[Fraud Probability - 0.0 to 1.0]
     end
 
     subgraph TUNE["Threshold Tuning"]
         PR[Precision-Recall Curve]
-        TH[Optimal Threshold\nRecall ≥ 0.90]
+        TH[Optimal Threshold - Recall >= 0.90]
     end
 
     subgraph PRED["Final Prediction"]
-        OUT[FRAUD / NOT FRAUD\n+ Confidence Score]
+        OUT[FRAUD or NOT FRAUD plus Confidence Score]
     end
 
     RAW --> FE
@@ -372,23 +381,26 @@ A single transaction record with these fields:
 
 ```mermaid
 flowchart TD
-    U([User / Analyst / Banking System]) -->|Submit transaction JSON| API
+    U([User - Analyst - Banking System])
+    A1[Receive Transaction Data]
+    A2[Validate Input Fields]
+    A3[Engineer 8 Features]
+    A4[Generate Anomaly Score via Isolation Forest]
+    A5[Predict Fraud Probability via Random Forest]
+    A6{Probability >= Threshold?}
+    A7[FRAUD ALERT]
+    A8[LEGITIMATE]
+    R1[Return fraud=true with probability and signals]
+    R2[Return fraud=false with probability]
+    ACT1[Block Transaction - Trigger Investigation - Notify Customer]
+    ACT2[Allow Transaction - Log for Audit]
 
-    subgraph API["Fraud Detection API"]
-        A1[Receive Transaction Data] --> A2[Validate Input Fields]
-        A2 --> A3[Engineer 8 Features]
-        A3 --> A4[Generate Anomaly Score\nvia Isolation Forest]
-        A4 --> A5[Predict Fraud Probability\nvia Random Forest]
-        A5 --> A6{Probability ≥ Threshold?}
-        A6 -->|Yes| A7[FRAUD ALERT]
-        A6 -->|No| A8[LEGITIMATE]
-    end
-
-    A7 --> R1[Return: fraud=true\nprobability score\nkey signals]
-    A8 --> R2[Return: fraud=false\nprobability score]
-
-    R1 --> ACT1[Block Transaction\nTrigger Investigation\nNotify Customer]
-    R2 --> ACT2[Allow Transaction\nLog for Audit]
+    U -->|Submit transaction JSON| A1
+    A1 --> A2 --> A3 --> A4 --> A5 --> A6
+    A6 -->|Yes| A7
+    A6 -->|No| A8
+    A7 --> R1 --> ACT1
+    A8 --> R2 --> ACT2
 ```
 
 ---
@@ -646,12 +658,12 @@ Complete ML pipeline workflow from data ingestion to prediction.
 
 ```mermaid
 flowchart TD
-    START([Start]) --> DL[Download PaySim1\nfrom Kaggle API]
-    DL --> VER{Verify CSV\n6.36M rows?}
-    VER -->|No| ERR1[Raise Error:\nDownload Failed]
+    START([Start]) --> DL[Download PaySim1 from Kaggle API]
+    DL --> VER{Verify CSV - 6.36M rows?}
+    VER -->|No| ERR1[Raise Error - Download Failed]
     VER -->|Yes| EDA
 
-    subgraph EDA_BLOCK["Phase 2: Exploratory Data Analysis"]
+    subgraph EDA_BLOCK["Phase 2 - Exploratory Data Analysis"]
         EDA[Load Dataset] --> P1[Plot Amount Distributions]
         P1 --> P2[Analyze Fraud by Hour]
         P2 --> P3[Compute Balance Anomalies]
@@ -659,38 +671,38 @@ flowchart TD
         P4 --> SUM[Summarize Key Findings]
     end
 
-    SUM --> FE_BLOCK
+    SUM --> FE1
 
-    subgraph FE_BLOCK["Phase 3: Feature Engineering"]
+    subgraph FE_BLOCK["Phase 3 - Feature Engineering"]
         FE1[Encode Transaction Types] --> FE2[Create Risk Type Flag]
         FE2 --> FE3[Extract Hour of Day]
         FE3 --> FE4[Create Night Flag]
         FE4 --> FE5[Compute Balance Deltas]
         FE5 --> FE6[Flag Account Drain]
         FE6 --> FE7[Log-Transform Amount]
-        FE7 --> SPLIT[Time-Aware 75/25 Split]
+        FE7 --> SPLIT[Time-Aware 75pct - 25pct Split]
     end
 
-    SPLIT --> TRAIN_BLOCK
+    SPLIT --> T1
 
-    subgraph TRAIN_BLOCK["Phase 4: Model Training"]
-        T1[Train Isolation Forest\non X_train] --> T2[Generate Anomaly Scores\nfor Train + Test]
-        T2 --> T3[Add anomaly_score\nas Feature 9]
-        T3 --> T4[Inject Noise into\nTraining Data]
-        T4 --> T5[Train Random Forest\nwith class_weight=balanced]
-        T5 --> T6[Evaluate on Test Set\nROC-AUC, PR-AUC]
-        T6 --> T7[Tune Threshold via\nPrecision-Recall Curve]
-        T7 --> SAVE[Save All Artifacts\n.pkl files]
+    subgraph TRAIN_BLOCK["Phase 4 - Model Training"]
+        T1[Train Isolation Forest on X_train] --> T2[Generate Anomaly Scores for Train and Test]
+        T2 --> T3[Add anomaly_score as Feature 9]
+        T3 --> T4[Inject Noise into Training Data]
+        T4 --> T5[Train Random Forest with class_weight=balanced]
+        T5 --> T6[Evaluate on Test Set - ROC-AUC and PR-AUC]
+        T6 --> T7[Tune Threshold via Precision-Recall Curve]
+        T7 --> SAVE[Save All Artifacts as pkl files]
     end
 
     SAVE --> DEPLOY[Deploy Flask API]
     DEPLOY --> REQ[Receive Transaction Request]
-    REQ --> FE_INF[Feature Engineering\non Single Transaction]
+    REQ --> FE_INF[Feature Engineering on Single Transaction]
     FE_INF --> IF_INF[Get Anomaly Score]
     IF_INF --> RF_INF[Get Fraud Probability]
-    RF_INF --> DEC{Prob ≥ Threshold?}
-    DEC -->|Yes| FRAUD[Return: FRAUD]
-    DEC -->|No| LEGIT[Return: LEGITIMATE]
+    RF_INF --> DEC{Prob >= Threshold?}
+    DEC -->|Yes| FRAUD[Return FRAUD]
+    DEC -->|No| LEGIT[Return LEGITIMATE]
     FRAUD --> END([End])
     LEGIT --> END
 ```
@@ -719,10 +731,10 @@ graph TB
     end
 
     subgraph NB["Notebook Pipeline"]
-        NB1["data_download.ipynb\n• Kaggle download\n• CSV verification\n• Sanity checks"]
-        NB2["eda.ipynb\n• 5 visualizations\n• Pattern discovery\n• Feature decisions"]
-        NB3["feature_engineering.ipynb\n• 8 feature creation\n• Time-aware split\n• CSV export"]
-        NB4["train_model.ipynb\n• Isolation Forest\n• Random Forest\n• Threshold tuning"]
+        NB1[data_download.ipynb - Kaggle download - CSV verification - Sanity checks]
+        NB2[eda.ipynb - 5 visualizations - Pattern discovery - Feature decisions]
+        NB3[feature_engineering.ipynb - 8 feature creation - Time-aware split - CSV export]
+        NB4[train_model.ipynb - Isolation Forest - Random Forest - Threshold tuning]
     end
 
     subgraph MODELS["Model Artifacts"]
@@ -740,15 +752,26 @@ graph TB
 
     KAGGLE --> NB1 --> RAW
     RAW --> NB2
-    RAW --> NB3 --> XTRAIN & XTEST
-    XTRAIN & XTEST --> NB4
+    RAW --> NB3
+    NB3 --> XTRAIN
+    NB3 --> XTEST
+    XTRAIN --> NB4
+    XTEST --> NB4
     NB4 --> XENRICH
-    NB4 --> M1 & M2 & M3 & M4
-    M1 & M2 & M3 & M4 --> APP
+    NB4 --> M1
+    NB4 --> M2
+    NB4 --> M3
+    NB4 --> M4
+    M1 --> APP
+    M2 --> APP
+    M3 --> APP
+    M4 --> APP
     APP --> FE_MOD --> PRED_MOD
     SKLEARN --> NB4
-    PANDAS --> NB3 & NB4
-    JOBLIB --> NB4 & APP
+    PANDAS --> NB3
+    PANDAS --> NB4
+    JOBLIB --> NB4
+    JOBLIB --> APP
     FLASK --> APP
 ```
 
@@ -771,14 +794,14 @@ stateDiagram-v2
 
     FeatureExtraction --> AnomalyScoring : 8 features computed
 
-    AnomalyScoring --> LowAnomaly : score < 0.55
-    AnomalyScoring --> HighAnomaly : score ≥ 0.55
+    AnomalyScoring --> LowAnomaly : score below 0.55
+    AnomalyScoring --> HighAnomaly : score above 0.55
 
     LowAnomaly --> Classification : Feed to Random Forest
-    HighAnomaly --> Classification : Feed to Random Forest (suspicious signal)
+    HighAnomaly --> Classification : Feed to Random Forest suspicious signal
 
-    Classification --> LowRisk : probability < threshold
-    Classification --> HighRisk : probability ≥ threshold
+    Classification --> LowRisk : probability below threshold
+    Classification --> HighRisk : probability above threshold
 
     LowRisk --> Approved : is_fraud = false
     HighRisk --> Flagged : is_fraud = true
@@ -789,13 +812,13 @@ stateDiagram-v2
     Logged --> [*] : Return prediction result
 
     note right of HighAnomaly
-        Anomaly score 0.6384 (fraud avg)
-        vs 0.4550 (normal avg)
+        Anomaly score 0.6384 fraud avg
+        vs 0.4550 normal avg
     end note
 
     note right of HighRisk
         Threshold tuned for
-        Recall ≥ 0.90
+        Recall >= 0.90
     end note
 ```
 
@@ -833,8 +856,8 @@ graph TB
     end
 
     subgraph STORAGE["Model Storage"]
-        M1[(rf_model.pkl\n~200MB)]
-        M2[(iso_forest.pkl\n~50MB)]
+        M1[(rf_model.pkl - 12MB)]
+        M2[(iso_forest.pkl - 1.2MB)]
         M3[(threshold.pkl)]
         M4[(feature_cols.pkl)]
     end
@@ -849,15 +872,25 @@ graph TB
         GPU[CPU Cluster\n6.36M transactions]
     end
 
-    BANK & ANALYST & MOBILE --> LB
-    LB --> AUTH --> EP1 & EP2 & EP3
+    BANK --> LB
+    ANALYST --> LB
+    MOBILE --> LB
+    LB --> AUTH
+    AUTH --> EP1
+    AUTH --> EP2
+    AUTH --> EP3
     EP1 --> FE --> IF_INF --> RF_INF
     IF_INF --> M2
-    RF_INF --> M1 & M3 & M4
+    RF_INF --> M1
+    RF_INF --> M3
+    RF_INF --> M4
     EP1 --> AUDIT
     EP2 --> METRICS
     JN --> GPU
-    GPU --> M1 & M2 & M3 & M4
+    GPU --> M1
+    GPU --> M2
+    GPU --> M3
+    GPU --> M4
 ```
 
 ---
@@ -914,12 +947,16 @@ graph TD
     D2 --> P3
     P3 --> P4
     D2 --> P4
-    P4 --> O1 & O2 & O3
-    O1 & O2 --> P6
+    P4 --> O1
+    P4 --> O2
+    P4 --> O3
+    O1 --> P6
+    O2 --> P6
     P6 --> D3
 
     I2 --> P5
-    P5 --> D2 & D4
+    P5 --> D2
+    P5 --> D4
     D4 --> P5
 ```
 
